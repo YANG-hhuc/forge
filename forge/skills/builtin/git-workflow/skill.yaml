@@ -1,0 +1,67 @@
+name: git-workflow
+version: "1.0.0"
+description: "Git workflow automation — status, commit, branch management"
+author: "forge-builtin"
+tags: ["git", "version-control", "workflow"]
+
+tools:
+  - name: git_status
+    description: "Show the working tree status"
+    type: declarative
+    parameters:
+      type: object
+      properties:
+        short:
+          type: boolean
+          description: "Show status in short format"
+    command: "git status{short_flag}"
+    # Note: command templates support basic conditionals via format
+
+  - name: git_log
+    description: "Show recent commit history"
+    type: declarative
+    parameters:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: "Number of commits to show"
+          default: 5
+        oneline:
+          type: boolean
+          description: "Use one-line format"
+          default: true
+    command: "git log --oneline -{count}"
+
+  - name: git_diff
+    description: "Show changes between commits, commit and working tree, etc."
+    type: declarative
+    parameters:
+      type: object
+      properties:
+        target:
+          type: string
+          description: "What to diff (e.g., 'HEAD', 'HEAD~1', '--staged')"
+          default: ""
+    command: "git diff {target}"
+
+  - name: git_branch_list
+    description: "List all branches"
+    type: declarative
+    parameters:
+      type: object
+      properties: {}
+    command: "git branch -a"
+
+prompts:
+  system_addon: |
+    When working with git:
+    - Always use Conventional Commits format (feat:, fix:, docs:, etc.)
+    - Check git status and git diff before committing
+    - Never force push to main/master
+    - Prefer feature branches over direct commits to main
+    - Write meaningful commit messages that explain WHY, not just WHAT
+
+config:
+  default_branch: "main"
+  commit_style: "conventional"

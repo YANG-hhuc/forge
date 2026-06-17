@@ -1,0 +1,49 @@
+name: code-review
+version: "1.0.0"
+description: "Automated code review — style checks, bug detection, best practices"
+author: "forge-builtin"
+tags: ["review", "quality", "best-practices"]
+
+tools:
+  - name: lint_check
+    description: "Run linting checks on the specified file or directory"
+    type: declarative
+    parameters:
+      type: object
+      properties:
+        path:
+          type: string
+          description: "File or directory to lint"
+        linter:
+          type: string
+          description: "Linter to use (ruff, flake8, eslint)"
+          default: "ruff"
+    command: "ruff check {path}"
+
+  - name: type_check
+    description: "Run type checking on the project"
+    type: declarative
+    parameters:
+      type: object
+      properties:
+        path:
+          type: string
+          description: "Path to check"
+          default: "."
+    command: "mypy {path}"
+
+prompts:
+  system_addon: |
+    When reviewing code, check for:
+    1. **Correctness**: Logic errors, off-by-one, null handling
+    2. **Security**: SQL injection, XSS, hardcoded secrets, unsafe deserialization
+    3. **Performance**: N+1 queries, unnecessary allocations, missing indexes
+    4. **Readability**: Naming, complexity, comments where needed
+    5. **Testing**: Are edge cases covered? Are tests meaningful?
+    6. **Style**: Consistent with project conventions
+
+    Prioritize findings as: 🔴 Critical → 🟡 Warning → 🟢 Suggestion
+
+config:
+  severity_level: "warning"
+  auto_fix: false
